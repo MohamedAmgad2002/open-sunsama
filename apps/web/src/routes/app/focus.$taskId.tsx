@@ -132,6 +132,7 @@ export default function FocusPage() {
       priority: task.priority,
       scheduledDate: task.scheduledDate ?? undefined,
       estimatedMins: task.estimatedMins ?? undefined,
+      projectId: task.projectId,
     });
     toast({ title: "Task duplicated" });
   }, [task, createTask]);

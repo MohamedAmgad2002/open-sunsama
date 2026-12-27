@@ -5,6 +5,7 @@ import type { Task } from "@open-sunsama/types";
 import { cn } from "@/lib/utils";
 import { ViewSearch } from "@/components/ui";
 import { DayColumn } from "@/components/kanban/day-column";
+import { ProjectFilterButton } from "@/components/projects/project-filter";
 import { TaskModal } from "@/components/kanban/task-modal.lazy";
 import { TasksDndProvider } from "@/lib/dnd/tasks-dnd-context";
 import type { SortOption } from "@/components/kanban/kanban-board-toolbar";
@@ -64,12 +65,15 @@ export function MobileBoardView({
                 placeholder="Search tasks…"
               />
               {!searchQuery && (
-                <MobileViewControls
-                  viewMode={viewMode}
-                  onViewModeChange={onViewModeChange}
-                  sortBy={sortBy}
-                  onSortChange={onSortChange}
-                />
+                <>
+                  <ProjectFilterButton iconOnly className="h-9 w-9 justify-center px-0" />
+                  <MobileViewControls
+                    viewMode={viewMode}
+                    onViewModeChange={onViewModeChange}
+                    sortBy={sortBy}
+                    onSortChange={onSortChange}
+                  />
+                </>
               )}
             </>
           }
