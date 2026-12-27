@@ -1065,3 +1065,54 @@ test("projects label tasks, filter the board and default new tasks", async ({ pa
   expect(afterDelete.find((t) => t.title === houseTask)?.projectId).toBeNull();
   expect(afterDelete).toHaveLength(4);
 });
+
+test("duplicating a task and undoing a delete keep its project", async ({ page }) => {
+  const session = await register();
+  const work = await api<{ id: string }>("POST", "/projects", { name: "Work" }, session.token);
+  const title = `Send the offer ${Date.now()}`;
+  await api("POST", "/tasks", { title, scheduledDate: today, projectId: work.id }, session.token);
+  const projectIds = async () =>
+    (
+      await api<Array<{ projectId: string | null }>>("GET", `/tasks?from=${today}&to=${today}`, undefined, session.token)
+    ).map((t) => t.projectId);
+  await signInWithToken(page, session);
+  await page.goto("/app");
+  const cards = todayColumn(page).locator("[data-task-id]").filter({ hasText: title });
+
+  await cards.first().hover();
+  await page.keyboard.press("ControlOrMeta+d");
+  await expect(cards).toHaveCount(2);
+  await expect.poll(projectIds).toEqual([work.id, work.id]);
+
+  await cards.first().click({ button: "right" });
+  await page.getByRole("menuitem", { name: /^Remove from tasks/ }).click();
+  await expect.poll(projectIds).toEqual([work.id]);
+  await page.mouse.move(0, 0);
+  await page.keyboard.press("ControlOrMeta+z");
+  await expect.poll(projectIds).toEqual([work.id, work.id]);
+});
+
+test("long project names stay inside their column and the phone board can filter", async ({ page }) => {
+  const session = await register();
+  const project = await api<{ id: string }>(
+    "POST", "/projects", { name: "House renovation with a very long project name" }, session.token
+  );
+  const filed = `Order tiles ${Date.now()}`;
+  const loose = `Loose end ${Date.now()}`;
+  await api("POST", "/tasks", { title: filed, scheduledDate: today, projectId: project.id }, session.token);
+  await api("POST", "/tasks", { title: loose, scheduledDate: today }, session.token);
+  await signInWithToken(page, session);
+  await page.goto("/app");
+  const card = (title: string) => todayColumn(page).locator("[data-task-id]").filter({ hasText: title });
+  await expect(card(filed).getByRole("button", { name: /^Project:/ })).toBeVisible();
+  const column = (await todayColumn(page).boundingBox())!;
+  const box = (await card(filed).boundingBox())!;
+  expect(box.x + box.width).toBeLessThanOrEqual(column.x + column.width);
+
+  // DayColumn applies the filter on phones too, so they need a way to change it.
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.getByRole("button", { name: "Project filter: All projects" }).click();
+  await page.getByRole("option", { name: /^House renovation/ }).click();
+  await expect(page.getByText(filed).first()).toBeVisible();
+  await expect(page.getByText(loose)).toHaveCount(0);
+});

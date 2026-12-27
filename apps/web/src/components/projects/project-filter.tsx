@@ -13,8 +13,11 @@ import { ProjectDot, ProjectMenu } from "./project-menu";
 export function ProjectFilterButton({
   className,
   align = "end",
+  iconOnly = false,
 }: {
   className?: string;
+  /** Show just the icon or the project's dot, for the phone header. */
+  iconOnly?: boolean;
   align?: "start" | "end";
 }) {
   const [filter, setFilter] = useProjectFilter();
@@ -44,11 +47,13 @@ export function ProjectFilterButton({
           )}
         >
           {filter === "all" ? (
-            <Layers className="h-3.5 w-3.5 shrink-0" />
+            <Layers className={cn("shrink-0", iconOnly ? "h-[18px] w-[18px]" : "h-3.5 w-3.5")} />
           ) : (
-            <ProjectDot color={project?.color} />
+            <ProjectDot color={project?.color} className={cn(iconOnly && "h-2.5 w-2.5")} />
           )}
-          <span className="truncate">{filter === "all" ? "Projects" : label}</span>
+          {!iconOnly && (
+            <span className="truncate">{filter === "all" ? "Projects" : label}</span>
+          )}
         </button>
       </PopoverTrigger>
       <PopoverContent className="w-auto p-0" align={align}>

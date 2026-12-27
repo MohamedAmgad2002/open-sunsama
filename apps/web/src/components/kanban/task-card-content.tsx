@@ -292,7 +292,7 @@ export function TaskCardContent({
           {formattedTime && (
             <span
               className={cn(
-                "text-[11px] font-medium tabular-nums",
+                "shrink-0 whitespace-nowrap text-[11px] font-medium tabular-nums",
                 timeIsProjected
                   ? "text-muted-foreground/60"
                   : "text-muted-foreground"

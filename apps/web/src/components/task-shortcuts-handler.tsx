@@ -354,6 +354,7 @@ export function TaskShortcutsHandler({
             scheduledDate: hoveredTask.scheduledDate ?? undefined,
             estimatedMins: hoveredTask.estimatedMins ?? undefined,
             notes: hoveredTask.notes ?? undefined,
+            projectId: hoveredTask.projectId,
           });
           toast({
             title: "Task duplicated",

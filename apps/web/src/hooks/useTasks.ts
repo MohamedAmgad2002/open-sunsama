@@ -667,6 +667,7 @@ export function useDeleteTask() {
                 scheduledDate: task.scheduledDate ?? undefined,
                 estimatedMins: task.estimatedMins ?? undefined,
                 priority: task.priority,
+                projectId: task.projectId,
               });
               holder.id = recreated.id;
               invalidateTaskCaches(queryClient);

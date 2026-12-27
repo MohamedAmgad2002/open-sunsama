@@ -64,6 +64,7 @@ export function useCommandContext({ onAddTask, onImportTask, closeSearch }: UseC
         scheduledDate: task.scheduledDate ?? undefined,
         estimatedMins: task.estimatedMins ?? undefined,
         notes: task.notes ?? undefined,
+        projectId: task.projectId,
       });
       toast({ title: "Task duplicated" });
     },
